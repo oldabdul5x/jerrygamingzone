@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jerry Gaming Zone</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#121212">
+  <style>
+    body { font-family: Arial, sans-serif; background: #121212; color: white; margin: 0; padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .btn { background: #00e676; color: #000; padding: 10px 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+    .card { background: #1e1e1e; border-radius: 10px; padding: 15px; text-align: center; cursor: pointer; }
+    #player-box { display: none; position: fixed; inset: 0; background: #000; z-index: 100; flex-direction: column; }
+    #game-frame { flex: 1; border: none; width: 100%; }
+    .top-bar { background: #1e1e1e; padding: 10px; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>🎮 Jerry Gaming Zone</h2>
+    <button id="installBtn" class="btn" style="display:none;">Install App</button>
+  </header>
+
+  <div class="grid">
+    <div class="card" onclick="openGame('https://play2048.co')">
+      <h3>2048 Puzzle</h3>
+      <p>Tap to Play</p>
+    </div>
+    <div class="card" onclick="openGame('https://hextris.io')">
+      <h3>Hextris</h3>
+      <p>Tap to Play</p>
+    </div>
+  </div>
+
+  <div id="player-box">
+    <div class="top-bar">
+      <button class="btn" onclick="closeGame()">⬅ Back</button>
+      <button class="btn" onclick="goFullscreen()">⛶ Fullscreen</button>
+    </div>
+    <iframe id="game-frame" src=""></iframe>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+    function openGame(url) {
+      document.getElementById('game-frame').src = url;
+      document.getElementById('player-box').style.display = 'flex';
+    }
+    function closeGame() {
+      document.getElementById('game-frame').src = '';
+      document.getElementById('player-box').style.display = 'none';
+    }
+    function goFullscreen() {
+      document.getElementById('player-box').requestFullscreen();
+    }
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'block';
+    });
+    document.getElementById('installBtn').addEventListener('click', () => {
+      if (deferredPrompt) deferredPrompt.prompt();
+    });
+  </script>
+</body>
+</html>
